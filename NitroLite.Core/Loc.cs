@@ -65,6 +65,14 @@ public static class Loc
         !string.IsNullOrWhiteSpace(code) && Languages.Any(l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
+    /// True when a settings file may carry <paramref name="code"/>: a supported language, or the "pt" that
+    /// <see cref="ResolveStartupLanguage"/> still has to turn into one of the two Portuguese variants. The settings
+    /// clean-up asks this rather than <see cref="IsSupported"/>, which would erase that "pt" before it is resolved.
+    /// </summary>
+    public static bool IsStoredCode(string? code) =>
+        IsSupported(code) || string.Equals(code, UnsplitPortuguese, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// The supported language matching the Windows display language, or English. The match is on the two-letter
     /// code, so every Chinese display language (zh-CN, zh-TW, zh-HK) starts in the Simplified Chinese catalogue.
     /// Portuguese is the exception: it has two catalogues, and the region decides between them.

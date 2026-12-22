@@ -351,6 +351,23 @@ public class LocalizationCatalogTests
         Assert.Equal(expected, Loc.ResolveStartupLanguage(stored, freshInstall: false, new CultureInfo(windowsCulture)));
     }
 
+    [Theory]
+    [InlineData("pt-BR", "pt-BR")]
+    [InlineData("pt-PT", "pt-PT")]
+    public void AnExistingSettingsFileWithPt_OpensInPortuguese(string windowsCulture, string expected)
+    {
+        // The whole path a start takes, from the file on disk. Loading cleans up values it does not know, and it used
+        // to clear the stored "pt" there, so the window opened in Turkish although the resolution itself was right.
+        using var folder = new TempFolder();
+        var path = System.IO.Path.Combine(folder.Path, "settings.json");
+        System.IO.File.WriteAllText(path, """{"language":"pt"}""");
+
+        var settings = SettingsManager.LoadSettings(path, path + ".bak", path + ".legacy").Settings;
+
+        Assert.Equal(expected,
+            Loc.ResolveStartupLanguage(settings.Language, freshInstall: false, new CultureInfo(windowsCulture)));
+    }
+
     [Fact]
     public void TheTwoPortugueseCataloguesKeepTheirOwnVocabulary()
     {
